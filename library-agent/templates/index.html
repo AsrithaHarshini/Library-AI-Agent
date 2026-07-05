@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartLib AI — Library Intelligence Agent</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-main fixed-top" id="mainNavbar">
+  <div class="container-fluid px-4">
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <div class="brand-icon">
+        <i class="bi bi-book-half"></i>
+      </div>
+      <span class="brand-text">SmartLib <span class="brand-ai">AI</span></span>
+    </a>
+
+    <!-- Center Nav (hidden on mobile) -->
+    <div class="collapse navbar-collapse justify-content-center" id="navLinks">
+      <ul class="navbar-nav nav-pills gap-1" id="mainNavItems" style="display:none!important">
+        <li class="nav-item">
+          <a class="nav-link active" href="#" onclick="showPage('dashboard')">
+            <i class="bi bi-grid-1x2-fill me-1"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="showPage('search')">
+            <i class="bi bi-search me-1"></i>Search Books
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="showPage('mybooks')">
+            <i class="bi bi-bookmark-fill me-1"></i>My Books
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="showPage('ai')">
+            <i class="bi bi-robot me-1"></i>AI Assistant
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Right actions -->
+    <div class="d-flex align-items-center gap-2">
+      <!-- Dark mode toggle -->
+      <button class="btn btn-icon-only" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+      </button>
+
+      <!-- Notifications (logged-in only) -->
+      <div class="dropdown" id="notifDropdown" style="display:none">
+        <button class="btn btn-icon-only position-relative" data-bs-toggle="dropdown">
+          <i class="bi bi-bell-fill"></i>
+          <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end notif-menu" id="notifList">
+          <li><span class="dropdown-item-text text-muted small">No notifications</span></li>
+        </ul>
+      </div>
+
+      <!-- User menu (logged-in) -->
+      <div class="dropdown" id="userMenuDiv" style="display:none">
+        <button class="btn btn-user d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+          <div class="user-avatar" id="navAvatar">A</div>
+          <span class="user-name d-none d-md-block" id="navUserName">Student</span>
+          <i class="bi bi-chevron-down small"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end user-menu">
+          <li>
+            <div class="px-3 py-2 border-bottom">
+              <div class="fw-semibold" id="menuUserName">Student</div>
+              <div class="text-muted small" id="menuUserDept">Department</div>
+            </div>
+          </li>
+          <li><a class="dropdown-item" href="#" onclick="showPage('profile')"><i class="bi bi-person-fill me-2"></i>My Profile</a></li>
+          <li><a class="dropdown-item" href="#" onclick="showPage('mybooks')"><i class="bi bi-bookmark-fill me-2"></i>My Books</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+        </ul>
+      </div>
+
+      <!-- Auth buttons (logged-out) -->
+      <div id="authButtons" class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" onclick="showAuthModal('login')">Sign In</button>
+        <button class="btn btn-primary btn-sm" onclick="showAuthModal('register')">Register</button>
+      </div>
+
+      <!-- Hamburger -->
+      <button class="navbar-toggler ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- ── LANDING PAGE (not logged in) ──────────────────────── -->
+  <div id="landingPage" class="page active">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-bg-pattern"></div>
+      <div class="container py-5">
+        <div class="row align-items-center min-vh-80">
+          <div class="col-lg-6 hero-text">
+            <div class="badge-pill mb-3">
+              <i class="bi bi-stars me-1"></i>Powered by IBM Watsonx.ai
+            </div>
+            <h1 class="hero-title">Your AI-Powered<br><span class="gradient-text">Library Assistant</span></h1>
+            <p class="hero-subtitle">
+              ARIA understands your academic needs, recommends the perfect books,
+              checks real-time availability, and personalizes your entire library experience.
+            </p>
+            <div class="hero-actions d-flex flex-wrap gap-3 mt-4">
+              <button class="btn btn-primary btn-lg px-4" onclick="showAuthModal('register')">
+                <i class="bi bi-rocket-takeoff-fill me-2"></i>Get Started Free
+              </button>
+              <button class="btn btn-outline-secondary btn-lg px-4" onclick="showAuthModal('login')">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+              </button>
+            </div>
+            <div class="hero-stats d-flex gap-4 mt-5 flex-wrap">
+              <div class="stat-item">
+                <span class="stat-number" id="heroTotalBooks">5,000+</span>
+                <span class="stat-label">Books</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">AI</span>
+                <span class="stat-label">Powered</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Assistant</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 hero-visual mt-5 mt-lg-0">
+            <div class="hero-card-stack">
+              <!-- Floating chat preview card -->
+              <div class="hero-chat-preview">
+                <div class="hcp-header">
+                  <div class="hcp-avatar"><i class="bi bi-robot"></i></div>
+                  <div>
+                    <div class="hcp-name">ARIA Assistant</div>
+                    <div class="hcp-status"><span class="dot-green"></span>Online</div>
+                  </div>
+                </div>
+                <div class="hcp-messages">
+                  <div class="hcp-msg bot">
+                    Hello! I'm ARIA. I can recommend books for your <strong>Data Structures</strong> course. Shall I search our library?
+                  </div>
+                  <div class="hcp-msg user">Yes! I'm in Semester 3, CSE.</div>
+                  <div class="hcp-msg bot typing" id="heroTyping">
+                    <span class="typing-dots"><span></span><span></span><span></span></span>
+                  </div>
+                </div>
+              </div>
+              <!-- Floating book card -->
+              <div class="hero-book-card">
+                <div class="hbc-cover">📗</div>
+                <div class="hbc-info">
+                  <div class="hbc-title">Introduction to Algorithms</div>
+                  <div class="hbc-author">Cormen, Leiserson</div>
+                  <div class="hbc-avail available">✓ 3 Available</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section py-5">
+      <div class="container">
+        <div class="text-center mb-5">
+          <h2 class="section-title">Everything You Need</h2>
+          <p class="text-muted">A complete AI-powered library management platform</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-primary-soft"><i class="bi bi-robot text-primary"></i></div>
+              <h6>AI Recommendations</h6>
+              <p>Personalized book suggestions based on your department, semester, and interests</p>
+            </div>
+          </div>
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-success-soft"><i class="bi bi-search text-success"></i></div>
+              <h6>Smart Search</h6>
+              <p>Search by title, author, subject, ISBN, or natural language keywords</p>
+            </div>
+          </div>
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-warning-soft"><i class="bi bi-calendar-check text-warning"></i></div>
+              <h6>Real-time Availability</h6>
+              <p>Instant book availability status and smart reservation system</p>
+            </div>
+          </div>
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-info-soft"><i class="bi bi-bar-chart text-info"></i></div>
+              <h6>Reading Analytics</h6>
+              <p>Track your borrowing history and get insights into your reading patterns</p>
+            </div>
+          </div>
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-purple-soft"><i class="bi bi-journal-text text-purple"></i></div>
+              <h6>Reading Plans</h6>
+              <p>AI-generated semester reading plans aligned with your course syllabus</p>
+            </div>
+          </div>
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-danger-soft"><i class="bi bi-lightning-fill text-danger"></i></div>
+              <h6>Instant Reservations</h6>
+              <p>Reserve unavailable books and get notified when they're returned</p>
+            </div>
+          </div>
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-teal-soft"><i class="bi bi-book text-teal"></i></div>
+              <h6>E-Books & Journals</h6>
+              <p>Access digital resources, e-books, and research journals online</p>
+            </div>
+          </div>
+          <div class="col-md-4 col-lg-3">
+            <div class="feature-card">
+              <div class="feature-icon bg-orange-soft"><i class="bi bi-shield-check text-orange"></i></div>
+              <h6>Secure & Private</h6>
+              <p>JWT authentication and IBM-grade security for all your data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── DASHBOARD PAGE ─────────────────────────────────────── -->
+  <div id="dashboardPage" class="page">
+    <div class="container-fluid px-4 py-4">
+      <!-- Welcome header -->
+      <div class="page-header mb-4">
+        <div>
+          <h4 class="page-title mb-1">
+            <span id="dashGreeting">Good morning</span>,
+            <span id="dashUserName" class="gradient-text">Student</span>! 👋
+          </h4>
+          <p class="text-muted mb-0" id="dashSubtitle">Here's your library overview for today</p>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('ai')">
+          <i class="bi bi-robot me-2"></i>Ask ARIA
+        </button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="bi bi-book-half"></i></div>
+            <div class="stat-value" id="statActiveBorrows">0</div>
+            <div class="stat-label">Books Borrowed</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="stat-value" id="statTotalBorrowed">0</div>
+            <div class="stat-label">Total Read</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-yellow">
+            <div class="stat-icon"><i class="bi bi-bookmark-fill"></i></div>
+            <div class="stat-value" id="statReservations">0</div>
+            <div class="stat-label">Reservations</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-red">
+            <div class="stat-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div class="stat-value" id="statFines">$0</div>
+            <div class="stat-label">Outstanding Fines</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- AI Recommendations -->
+        <div class="col-lg-8">
+          <div class="content-card mb-4">
+            <div class="content-card-header">
+              <h6 class="mb-0"><i class="bi bi-stars me-2 text-primary"></i>AI Recommendations for You</h6>
+              <a href="#" onclick="showPage('search')" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="book-grid" id="recommendedBooks">
+              <div class="books-loading">
+                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                Loading recommendations…
+              </div>
+            </div>
+          </div>
+
+          <!-- Popular Books -->
+          <div class="content-card">
+            <div class="content-card-header">
+              <h6 class="mb-0"><i class="bi bi-fire me-2 text-danger"></i>Most Popular This Week</h6>
+            </div>
+            <div class="book-list-compact" id="popularBooks">
+              <div class="books-loading"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right sidebar -->
+        <div class="col-lg-4">
+          <!-- Currently Borrowed -->
+          <div class="content-card mb-4">
+            <div class="content-card-header">
+              <h6 class="mb-0"><i class="bi bi-bookmark-fill me-2 text-success"></i>My Active Books</h6>
+              <a href="#" onclick="showPage('mybooks')" class="text-primary small">See all</a>
+            </div>
+            <div id="activeBorrowsList">
+              <div class="empty-state small-state">
+                <i class="bi bi-book text-muted"></i>
+                <p class="text-muted">No books borrowed yet</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="content-card mb-4">
+            <div class="content-card-header">
+              <h6 class="mb-0"><i class="bi bi-lightning-fill me-2 text-warning"></i>Quick Actions</h6>
+            </div>
+            <div class="quick-actions-grid">
+              <button class="quick-action-btn" onclick="showPage('ai')">
+                <i class="bi bi-robot"></i><span>Ask ARIA</span>
+              </button>
+              <button class="quick-action-btn" onclick="showPage('search')">
+                <i class="bi bi-search"></i><span>Find Book</span>
+              </button>
+              <button class="quick-action-btn" onclick="showPage('mybooks')">
+                <i class="bi bi-bookmark"></i><span>My Books</span>
+              </button>
+              <button class="quick-action-btn" onclick="showPage('profile')">
+                <i class="bi bi-person"></i><span>Profile</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Library Hours -->
+          <div class="content-card">
+            <div class="content-card-header">
+              <h6 class="mb-0"><i class="bi bi-clock me-2 text-info"></i>Library Hours</h6>
+            </div>
+            <div class="hours-list">
+              <div class="hours-item"><span>Mon – Fri</span><span class="text-success fw-medium">8:00 AM – 9:00 PM</span></div>
+              <div class="hours-item"><span>Saturday</span><span class="text-warning fw-medium">9:00 AM – 5:00 PM</span></div>
+              <div class="hours-item"><span>Sunday</span><span class="text-danger fw-medium">Closed</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SEARCH PAGE ────────────────────────────────────────── -->
+  <div id="searchPage" class="page">
+    <div class="container-fluid px-4 py-4">
+      <div class="page-header mb-4">
+        <h4 class="page-title"><i class="bi bi-search me-2"></i>Search Library</h4>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-bar-container mb-4">
+        <div class="search-input-wrapper">
+          <i class="bi bi-search search-input-icon"></i>
+          <input type="text" class="form-control search-main-input"
+                 id="mainSearchInput"
+                 placeholder="Search by title, author, subject, ISBN, or keywords…"
+                 oninput="debounceSearch()" onkeydown="handleSearchKey(event)" />
+          <button class="btn btn-primary search-btn" onclick="performSearch()">
+            Search
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="search-filters mt-3 d-flex flex-wrap gap-2">
+          <select class="form-select form-select-sm filter-select" id="filterDept" onchange="performSearch()">
+            <option value="">All Departments</option>
+            <option>Computer Science &amp; Engineering</option>
+            <option>Data Science &amp; Artificial Intelligence</option>
+            <option>Electronics &amp; Communication Engineering</option>
+            <option>Mechanical Engineering</option>
+            <option>Civil Engineering</option>
+            <option>Business Administration &amp; Management</option>
+            <option>Mathematics &amp; Statistics</option>
+            <option>Physics &amp; Chemistry</option>
+          </select>
+          <select class="form-select form-select-sm filter-select" id="filterCategory" onchange="performSearch()">
+            <option value="">All Categories</option>
+            <option value="textbook">Textbooks</option>
+            <option value="reference">Reference</option>
+            <option value="journal">Journals</option>
+            <option value="ebook">E-Books</option>
+          </select>
+          <div class="form-check form-switch d-flex align-items-center gap-2 ms-1">
+            <input class="form-check-input" type="checkbox" id="filterAvailable" onchange="performSearch()" />
+            <label class="form-check-label small" for="filterAvailable">Available only</label>
+          </div>
+          <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="clearFilters()">
+            <i class="bi bi-x-circle me-1"></i>Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Results -->
+      <div id="searchResults" class="row g-3">
+        <div class="col-12 text-center text-muted py-5">
+          <i class="bi bi-search fs-1 mb-3 d-block opacity-30"></i>
+          <p>Search for books, authors, subjects, or keywords above</p>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="searchPagination" class="d-flex justify-content-center mt-4" style="display:none!important"></div>
+    </div>
+  </div>
+
+  <!-- ── MY BOOKS PAGE ──────────────────────────────────────── -->
+  <div id="mybooksPage" class="page">
+    <div class="container-fluid px-4 py-4">
+      <div class="page-header mb-4">
+        <h4 class="page-title"><i class="bi bi-bookmark-fill me-2"></i>My Books</h4>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs nav-tabs-modern mb-4" id="myBooksTabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#" onclick="loadMyBooksTab('borrowed')">
+            <i class="bi bi-book me-1"></i>Borrowed
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="loadMyBooksTab('reservations')">
+            <i class="bi bi-bookmark me-1"></i>Reservations
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="loadMyBooksTab('history')">
+            <i class="bi bi-clock-history me-1"></i>History
+          </a>
+        </li>
+      </ul>
+
+      <div id="myBooksContent">
+        <div class="text-center py-5 text-muted">
+          <div class="spinner-border text-primary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── AI ASSISTANT PAGE ──────────────────────────────────── -->
+  <div id="aiPage" class="page">
+    <div class="ai-chat-layout">
+      <!-- Chat Sidebar -->
+      <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+          <div class="ai-avatar-lg">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div>
+            <div class="fw-semibold">ARIA</div>
+            <div class="text-muted small">Academic Resource Assistant</div>
+            <div class="ai-status"><span class="dot-green"></span><span id="aiStatusText">Ready</span></div>
+          </div>
+        </div>
+        <div class="chat-sidebar-body">
+          <p class="text-muted small mb-3">I can help you with:</p>
+          <ul class="suggestion-chips-list">
+            <li onclick="sendSuggestion('Recommend books for my department')">📚 Book recommendations</li>
+            <li onclick="sendSuggestion('Check availability of Introduction to Algorithms')">🔍 Check availability</li>
+            <li onclick="sendSuggestion('Create a reading plan for Data Structures')">📅 Reading plans</li>
+            <li onclick="sendSuggestion('How do I borrow a book?')">❓ Borrowing help</li>
+            <li onclick="sendSuggestion('What are the library hours?')">🕐 Library hours</li>
+            <li onclick="sendSuggestion('Suggest research papers on machine learning')">📄 Research papers</li>
+          </ul>
+        </div>
+        <div class="chat-sidebar-footer">
+          <button class="btn btn-sm btn-outline-secondary w-100" onclick="clearChat()">
+            <i class="bi bi-trash me-1"></i>Clear Chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Main -->
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-icon-only d-lg-none" onclick="toggleChatSidebar()">
+              <i class="bi bi-layout-sidebar"></i>
+            </button>
+            <div class="chat-header-title">
+              <span class="fw-semibold">ARIA</span>
+              <span class="text-muted small ms-2" id="chatModelBadge">IBM Watsonx.ai · Granite</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-welcome">
+            <div class="chat-welcome-icon"><i class="bi bi-robot"></i></div>
+            <h5>Hello! I'm ARIA 👋</h5>
+            <p>Your AI-powered Library Assistant. I can recommend books, check availability, create reading plans, and answer all your library questions.</p>
+            <p class="text-muted small">Sign in to get personalized recommendations based on your profile.</p>
+          </div>
+        </div>
+
+        <!-- Input area -->
+        <div class="chat-input-area">
+          <div class="chat-input-wrapper">
+            <textarea
+              id="chatInput"
+              class="form-control chat-textarea"
+              placeholder="Ask ARIA anything about books, availability, recommendations…"
+              rows="1"
+              onkeydown="handleChatKey(event)"
+              oninput="autoResize(this)"
+            ></textarea>
+            <div class="chat-input-actions">
+              <span class="text-muted small d-none d-md-block">Press Enter to send · Shift+Enter for new line</span>
+              <button class="btn btn-primary btn-send" id="sendBtn" onclick="sendChatMessage()">
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE PAGE ───────────────────────────────────────── -->
+  <div id="profilePage" class="page">
+    <div class="container px-4 py-4" style="max-width:800px">
+      <div class="page-header mb-4">
+        <h4 class="page-title"><i class="bi bi-person-fill me-2"></i>My Profile</h4>
+      </div>
+
+      <!-- Profile Card -->
+      <div class="content-card mb-4">
+        <div class="profile-header">
+          <div class="profile-avatar-lg" id="profileAvatarLg">A</div>
+          <div>
+            <h5 class="mb-1" id="profileName">Student Name</h5>
+            <div class="text-muted" id="profileStudentId">ID: STU001</div>
+            <span class="badge role-badge" id="profileRole">Student</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Form -->
+      <div class="content-card mb-4">
+        <div class="content-card-header">
+          <h6 class="mb-0">Academic Information</h6>
+        </div>
+        <form id="profileForm" onsubmit="updateProfile(event)" class="p-3">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="profileNameInput" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="profileEmailInput" disabled />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Department</label>
+              <select class="form-select" id="profileDeptInput">
+                <option value="">Select Department</option>
+                <option>Computer Science &amp; Engineering</option>
+                <option>Data Science &amp; Artificial Intelligence</option>
+                <option>Electronics &amp; Communication Engineering</option>
+                <option>Mechanical Engineering</option>
+                <option>Civil Engineering</option>
+                <option>Business Administration &amp; Management</option>
+                <option>Mathematics &amp; Statistics</option>
+                <option>Physics &amp; Chemistry</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Semester</label>
+              <select class="form-select" id="profileSemInput">
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Course</label>
+              <input type="text" class="form-control" id="profileCourseInput" placeholder="e.g. B.Tech CSE" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Academic Interests</label>
+              <input type="text" class="form-control" id="profileInterestsInput"
+                     placeholder="e.g. machine learning, algorithms, web development" />
+              <div class="form-text">Comma-separated keywords — ARIA uses these for recommendations</div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-2"></i>Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Borrowing Analytics -->
+      <div class="content-card">
+        <div class="content-card-header">
+          <h6 class="mb-0"><i class="bi bi-bar-chart me-2 text-primary"></i>Reading Analytics</h6>
+        </div>
+        <div class="row g-3 p-3">
+          <div class="col-6 col-md-3">
+            <div class="analytics-item">
+              <div class="analytics-value text-primary" id="analyticsTotal">0</div>
+              <div class="analytics-label">Total Borrowed</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="analytics-item">
+              <div class="analytics-value text-success" id="analyticsActive">0</div>
+              <div class="analytics-label">Currently Active</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="analytics-item">
+              <div class="analytics-value text-warning" id="analyticsReservations">0</div>
+              <div class="analytics-label">Reservations</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="analytics-item">
+              <div class="analytics-value text-danger" id="analyticsFines">$0</div>
+              <div class="analytics-label">Fines</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════
+     BOTTOM NAV (mobile)
+══════════════════════════════════════════════════════════ -->
+<nav class="bottom-nav d-lg-none" id="bottomNav" style="display:none!important">
+  <button class="bottom-nav-item active" onclick="showPage('dashboard')" id="bnDashboard">
+    <i class="bi bi-grid-1x2-fill"></i><span>Home</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('search')" id="bnSearch">
+    <i class="bi bi-search"></i><span>Search</span>
+  </button>
+  <button class="bottom-nav-item ai-nav-btn" onclick="showPage('ai')" id="bnAI">
+    <i class="bi bi-robot"></i><span>ARIA</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('mybooks')" id="bnMyBooks">
+    <i class="bi bi-bookmark-fill"></i><span>My Books</span>
+  </button>
+  <button class="bottom-nav-item" onclick="showPage('profile')" id="bnProfile">
+    <i class="bi bi-person-fill"></i><span>Profile</span>
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="authModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4 pb-4">
+        <!-- Login form -->
+        <div id="loginForm">
+          <div class="text-center mb-4">
+            <div class="auth-logo"><i class="bi bi-book-half"></i></div>
+            <h5 class="fw-bold mt-2">Welcome back</h5>
+            <p class="text-muted small">Sign in to your SmartLib account</p>
+          </div>
+          <div class="alert alert-danger d-none" id="loginError"></div>
+          <div class="mb-3">
+            <label class="form-label">Email address</label>
+            <input type="email" class="form-control" id="loginEmail" placeholder="student@university.edu" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')submitLogin()" />
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('loginPassword')">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button class="btn btn-primary w-100 mb-3" onclick="submitLogin()" id="loginBtn">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </button>
+          <div class="text-center text-muted small">
+            Don't have an account?
+            <a href="#" onclick="switchAuthForm('register')" class="text-primary">Register here</a>
+          </div>
+          <hr class="my-3">
+          <div class="text-muted small text-center">
+            <strong>Demo accounts:</strong><br>
+            student: alice@university.edu / password123<br>
+            librarian: librarian@university.edu / librarian123
+          </div>
+        </div>
+
+        <!-- Register form -->
+        <div id="registerForm" style="display:none">
+          <div class="text-center mb-4">
+            <div class="auth-logo"><i class="bi bi-person-plus-fill"></i></div>
+            <h5 class="fw-bold mt-2">Create Account</h5>
+            <p class="text-muted small">Join SmartLib AI — your academic library companion</p>
+          </div>
+          <div class="alert alert-danger d-none" id="registerError"></div>
+          <div class="row g-2 mb-2">
+            <div class="col-7">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="regName" placeholder="John Smith" />
+            </div>
+            <div class="col-5">
+              <label class="form-label">Student ID</label>
+              <input type="text" class="form-control" id="regStudentId" placeholder="STU001" />
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Email address</label>
+            <input type="email" class="form-control" id="regEmail" placeholder="student@university.edu" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" id="regPassword" placeholder="Min. 6 characters" />
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-7">
+              <label class="form-label">Department</label>
+              <select class="form-select" id="regDept">
+                <option value="">Select…</option>
+                <option>Computer Science &amp; Engineering</option>
+                <option>Data Science &amp; Artificial Intelligence</option>
+                <option>Electronics &amp; Communication Engineering</option>
+                <option>Mechanical Engineering</option>
+                <option>Business Administration &amp; Management</option>
+                <option>Mathematics &amp; Statistics</option>
+                <option>Physics &amp; Chemistry</option>
+              </select>
+            </div>
+            <div class="col-5">
+              <label class="form-label">Semester</label>
+              <select class="form-select" id="regSem">
+                <option value="1">Sem 1</option>
+                <option value="2">Sem 2</option>
+                <option value="3">Sem 3</option>
+                <option value="4">Sem 4</option>
+                <option value="5">Sem 5</option>
+                <option value="6">Sem 6</option>
+                <option value="7">Sem 7</option>
+                <option value="8">Sem 8</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary w-100 mb-3 mt-2" onclick="submitRegister()" id="registerBtn">
+            <i class="bi bi-person-check-fill me-2"></i>Create Account
+          </button>
+          <div class="text-center text-muted small">
+            Already registered?
+            <a href="#" onclick="switchAuthForm('login')" class="text-primary">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     BOOK DETAIL MODAL
+══════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="bookModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4 pb-4" id="bookModalBody">
+        <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     TOAST NOTIFICATION
+══════════════════════════════════════════════════════════ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="mainToast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg">Notification</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
